@@ -1,5 +1,14 @@
 package controller;
 
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import model.Event;
+import model.EventOrganizer;
+import model.Performer;
+import model.Venue;
+
 import java.util.List;
 import java.util.Map;
 
@@ -22,4 +31,28 @@ public interface Features {
   void reserveTickets(Event event, Map<String, List<String>> selectedSeats);
 
   List<CreditCard> getCreditCards(User user);
+
+  void addEvent(Event event) throws SQLException;
+
+  void addSeatCategory(String category);
+
+  void allocateSeat(Event event, String category, int seatCount, int price);
+
+  void cancelRegistration(int eventID, String performerId);
+
+  void confirmParticipation(int eventID, String performerId);
+
+  List<Event> getUpcomingEventsInVendorCity(String vendorUsername);
+
+  List<Event> getAllUpcomingEvents();
+
+  Event getEventDetails(int eventId);
+
+  List<EventOrganizer> getAllUpcomingEventOrganisers(String vendorUsername);
+
+  List<Event> getPerformerRegisteredEvents(String performerUsername);
+
+  List<Venue> getVenueList();
+
+  List<Event> getEventListForOrg(String eventOrganizerUsername);
 }

@@ -1,5 +1,14 @@
+//
+// Source code recreated from a .class file by IntelliJ IDEA
+// (powered by FernFlower decompiler)
+//
+
 package controller;
 
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,7 +19,7 @@ import java.util.stream.Collectors;
 import model.City;
 import model.CreditCard;
 import model.DAO.CreditCardDAO;
-import model.DAO.EventDAO;
+import model.DAO.SeatAllocationDAO;
 import model.DAO.TicketDAO;
 import model.Event;
 import model.EventOrganizer;
@@ -19,15 +28,210 @@ import model.SeatAllocation;
 import model.Ticket;
 import model.User;
 import model.Venue;
+import model.DAO.DatabaseUtil;
+import model.DAO.EventDAO;
+import model.DAO.IDAO;
+import model.DAO.PerformerDAO;
+import model.DAO.SeatCategoryDao;
+import model.DAO.VendorDAO;
+import model.DAO.VenueDAO;
 import view.EventConnectView;
+import view.EventConnectViewImpl;
 
 public class ControllerImpl implements Features, IController {
+  IDAO DAO;
+  EventConnectView view = new EventConnectViewImpl();
+  List<Event> events = new ArrayList();
+  PerformerDAO performerDAO;
 
+  public ControllerImpl() {
+  }
   public ControllerImpl(EventConnectView eventConnectView) {
     eventConnectView.addFeatures(this);
+  }
+
+  public void addEvent(Event event) {
+    this.DAO = new EventDAO();
+
+    try {
+      this.DAO.save(event);
+    } catch (Exception e) {
+      this.view.outputResponse(e.getMessage());
+    }
 
   }
 
+  public void addSeatCategory(String category) {
+    this.DAO = new SeatCategoryDao();
+
+    try {
+      this.DAO.save(category);
+    } catch (Exception e) {
+      this.view.outputResponse(e.getMessage());
+    }
+
+  }
+
+  public void allocateSeat(Event event, String category, int seatCount, int price) {
+    this.DAO = new SeatAllocationDAO();
+    SeatAllocation seatAllocation = new SeatAllocation(event, seatCount, price, category);
+
+    try {
+      this.DAO.save(seatAllocation);
+    } catch (Exception e) {
+      this.view.outputResponse(e.getMessage());
+    }
+
+  }
+
+  public void cancelRegistration(int eventID, String performerId) {
+    this.performerDAO = new PerformerDAO();
+
+    try {
+      this.performerDAO.cancelRegistration(eventID, performerId);
+    } catch (Exception e) {
+      this.view.outputResponse(e.getMessage());
+    }
+
+  }
+
+  public void confirmParticipation(int eventID, String performerId) {
+    this.performerDAO = new PerformerDAO();
+
+    try {
+      this.performerDAO.confirmParticipation(eventID, performerId);
+    } catch (Exception e) {
+      this.view.outputResponse(e.getMessage());
+    }
+
+  }
+
+  public List<Event> getUpcomingEventsInVendorCity(String vendorUsername) {
+    VendorDAO vendorDao = new VendorDAO();
+    List<Event> upcomingEvents = new ArrayList();
+
+    try {
+      upcomingEvents = vendorDao.getUpcomingEventsInVendorCity(vendorUsername);
+    } catch (Exception e) {
+      this.view.outputResponse(e.getMessage());
+    }
+
+    return upcomingEvents;
+  }
+
+  public List<Event> getAllUpcomingEvents() {
+    EventDAO eventDAO = new EventDAO();
+    List<Event> upcomingEvents = new ArrayList();
+
+    try {
+      upcomingEvents = eventDAO.getAllUpcomingEvents();
+    } catch (Exception e) {
+      this.view.outputResponse(e.getMessage());
+    }
+
+    return upcomingEvents;
+  }
+
+  public Event getEventDetails(int eventId) {
+    return null;
+  }
+
+  public List<EventOrganizer> getAllUpcomingEventOrganisers(String vendorUsername) {
+    List<EventOrganizer> eventOrganizerList = new ArrayList();
+
+    try (Connection conn = DatabaseUtil.getConnection()) {
+      CallableStatement stmt = conn.prepareCall("{call show_org_for_vendors(?)}");
+      stmt.setString(1, vendorUsername);
+      ResultSet rs = stmt.executeQuery();
+
+      while(rs.next()) {
+        String firstName = rs.getString("firstname");
+        String lastName = rs.getString("lastname");
+        Integer mobileNumber = rs.getInt("mobilenumber");
+        String email = rs.getString("emailid");
+        EventOrganizer eventOrganizer = new EventOrganizer();
+        eventOrganizer.setFirstName(firstName);
+        eventOrganizer.setLastName(lastName);
+        eventOrganizer.setEmail(email);
+        eventOrganizer.setPhone(mobileNumber.toString());
+        eventOrganizerList.add(eventOrganizer);
+      }
+    } catch (SQLException e) {
+      this.view.outputResponse(e.getMessage());
+    }
+
+    return eventOrganizerList;
+  }
+
+  public List<Event> getPerformerRegisteredEvents(String performerUsername) {
+    List<Event> performerRegisteredEvents = new ArrayList();
+    this.performerDAO = new PerformerDAO();
+
+    try {
+      performerRegisteredEvents = this.performerDAO.getAllEventsForPerformers(performerUsername);
+    } catch (Exception e) {
+      this.view.outputResponse(e.getMessage());
+    }
+
+    return performerRegisteredEvents;
+  }
+
+  public List<Venue> getVenueList() {
+    List<Venue> venueList = new ArrayList();
+    VenueDAO venueDAO = new VenueDAO();
+
+    try {
+      venueList = venueDAO.getVenue();
+    } catch (Exception e) {
+      this.view.outputResponse(e.getMessage());
+    }
+
+    return venueList;
+  }
+
+  public List<Event> getEventListForOrg(String eventOrganizerUsername) {
+    List<Event> eventList = new ArrayList<>();
+    try(Connection conn = DatabaseUtil.getConnection();) {
+      CallableStatement stmt = conn.prepareCall("{call show_events_for_org(?)}");
+      stmt.setString(1, eventOrganizerUsername);
+      ResultSet rs = stmt.executeQuery();
+
+      while(rs.next()) {
+        String eventName = rs.getString("event_name");
+        String description = rs.getString("event_description");
+        String eventType = rs.getString("event_Type");
+        LocalDateTime startDate = rs.getTimestamp("event_start").toLocalDateTime();
+        LocalDateTime endDate = rs.getTimestamp("event_end").toLocalDateTime();
+        String venueName = rs.getString("venue_name");
+        int is_active = rs.getInt("is_active");
+        int num_performers = rs.getInt("num_performers");
+        int available_tickets = rs.getInt("available_tickets");
+        Event event = new Event();
+        event.setEventName(eventName);
+        event.setEventDescription(description);
+        event.setEventType(eventType);
+        event.setEventStart(startDate);
+        event.setEventEnd(endDate);
+        boolean active = false;
+        if (is_active == 1) {
+          active = true;
+        }
+        event.setActive(active);
+        event.setTotalTickets(available_tickets);
+        event.setNumPerformers(num_performers);
+        Venue venue = new Venue();
+        venue.setName(venueName);
+        event.setVenue(venue);
+        eventList.add(event);
+      }
+
+    } catch (SQLException e) {
+      this.view.outputResponse(e.getMessage());
+    }
+    return eventList;
+  }
+
+  //utkarsh
   @Override
   public List<Event> getRegisteredEvents(User user) {
     EventDAO eventDAO = new EventDAO();
