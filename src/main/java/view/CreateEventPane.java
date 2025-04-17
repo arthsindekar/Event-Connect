@@ -17,7 +17,8 @@ import model.Event;
 
 public class CreateEventPane extends JDialog {
 
-  public CreateEventPane(Features controller,EventOrganizer currentOrganizer) {
+  public CreateEventPane(Features controller,EventOrganizer currentOrganizer,
+                         EventConnectView eventConnectView) {
 
     setTitle("Create New Event");
     setModal(true);
@@ -90,6 +91,23 @@ public class CreateEventPane extends JDialog {
 
     JButton createBtn = new JButton("Save Event");
 
+    createBtn(controller, currentOrganizer, createBtn, nameField, descriptionArea, typeField,
+            startSpinner, endSpinner, venueComboBox, onlineButton, offlineButton,
+            totalTicketsField, numPerformersField, activeCheck,eventConnectView);
+
+
+    add(panel, BorderLayout.CENTER);
+    add(createBtn, BorderLayout.SOUTH);
+    setVisible(true);
+  }
+
+  private void createBtn(Features controller, EventOrganizer currentOrganizer, JButton createBtn,
+                         JTextField nameField, JTextArea descriptionArea, JTextField typeField,
+                         JSpinner startSpinner, JSpinner endSpinner,
+                         JComboBox<Venue> venueComboBox,
+                         JRadioButton onlineButton, JRadioButton offlineButton,
+                         JSpinner totalTicketsField, JSpinner numPerformersField,
+                         JCheckBox activeCheck,EventConnectView eventConnectView) {
     createBtn.addActionListener(e -> {
       try {
         String name = nameField.getText().trim();
@@ -115,16 +133,17 @@ public class CreateEventPane extends JDialog {
         Event event = new Event(0, name, desc, type, start, end, isActive, venue,
                 mode, currentOrganizer, totalTickets, numPerformers);
 
-        controller.addEvent(event);// callback to controller
+        controller.addEvent(event);
+
+        eventConnectView.refreshEventOrganiser(controller);// callback to controller
         dispose();
 
       } catch (Exception ex) {
-        JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Invalid Input", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(this, "Error: " +
+                ex.getMessage(), "Invalid Input", JOptionPane.ERROR_MESSAGE);
       }
-    });
 
-    add(panel, BorderLayout.CENTER);
-    add(createBtn, BorderLayout.SOUTH);
-    setVisible(true);
+
+    });
   }
 }

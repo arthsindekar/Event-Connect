@@ -29,7 +29,7 @@ public class PerformerDAO extends AbstractDao<Performer> implements IDAO <Perfor
 
   public void cancelRegistration(int eventId,String performerId) throws Exception {
     try(Connection conn = DatabaseUtil.getConnection();) {
-      CallableStatement stmt = conn.prepareCall("{CALL cancelRegistration(?, ?)}");
+      CallableStatement stmt = conn.prepareCall("{CALL performer_withdraws(?, ?)}");
       stmt.setInt(1, eventId);
       stmt.setString(2, performerId);
       stmt.execute();

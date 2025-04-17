@@ -7,6 +7,9 @@ public class Audience extends User {
   private Event[] favoriteEvents;
   private int age;
 
+  public Audience() {
+  }
+
   public Audience(String username, String firstName, String lastName, String password,
                   String email, String phone, int age, City city, String foodPreference,
                   String[] preferredCategories) {

@@ -72,7 +72,29 @@ public class EventDAO extends AbstractDao<Event> implements IDAO<Event> {
 
   @Override
   public void update(Event event) throws Exception {
-    //logic to update
+    int eventId = event.getEventID();
+    String eventName = event.getEventName();
+    String eventDescription = event.getEventDescription();
+    String eventType = event.getEventType();
+    LocalDateTime eventStart = event.getEventStart();
+    LocalDateTime eventEnd = event.getEventEnd();
+
+    boolean is_active = event.isActive();
+    int active = 0;
+    if (is_active) {
+      active = 1;
+    }
+    try(Connection conn = DatabaseUtil.getConnection();) {
+      CallableStatement stmt = conn.prepareCall("{CALL update_event_flexible(?,?,?,?,?,?,?)}");
+      stmt.setInt(1,eventId);
+      stmt.setString(2,eventName);
+      stmt.setString(3,eventDescription);
+      stmt.setString(4,eventType);
+      stmt.setString(5,String.valueOf(eventStart));
+      stmt.setString(6,String.valueOf(eventEnd));
+      stmt.setInt(7,active);
+      stmt.execute();
+    }
   }
 
   @Override

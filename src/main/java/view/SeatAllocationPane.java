@@ -36,7 +36,7 @@ public class SeatAllocationPane extends JDialog {
   private final List<SeatAllocationGroup> allocationGroups = new ArrayList<>();
 
   public SeatAllocationPane(Features controller, List<Event> events,
-                            List<SeatCategory> seatCategories) {
+                            List<SeatCategory> seatCategories,EventConnectView eventConnectView) {
     setTitle("Allocate Seats");
     setModal(true);
     setSize(700, 600);
@@ -59,17 +59,22 @@ public class SeatAllocationPane extends JDialog {
     saveBtn.addActionListener(e -> {
       for (SeatAllocationGroup group : allocationGroups) {
         Event event = (Event) group.eventDropdown.getSelectedItem();
+        int eventId = ((Event) group.eventDropdown.getSelectedItem()).getEventID();
+        event.setEventID(eventId);
         SeatCategory category = (SeatCategory) group.categoryDropdown.getSelectedItem();
         int seatCount = (Integer) group.seatCountSpinner.getValue();
         int price = (Integer) group.priceSpinner.getValue();
 
         try {
           controller.allocateSeat(event, category.getCategory(), seatCount, price);
+          eventConnectView.outputResponse("Successfully allocated seats for category "
+                  + category.getCategory() + " and seat count set to : " + seatCount );
         } catch (Exception ex) {
-          throw new RuntimeException(ex);
+          eventConnectView.outputResponse(ex.getMessage());
         }
 
       }
+      eventConnectView.refreshEventOrganiser(controller);
       dispose(); // close dialog
     });
 

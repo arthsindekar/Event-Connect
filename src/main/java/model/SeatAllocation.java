@@ -10,6 +10,7 @@ public class SeatAllocation {
   private List<Ticket> tickets;
 
   public SeatAllocation(Event event,int seatCount, int price, String category) {
+    this.event = event;
     this.seatCount = seatCount;
     this.price = price;
     this.category = category;

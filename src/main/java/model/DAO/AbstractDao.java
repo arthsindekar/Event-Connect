@@ -13,6 +13,7 @@ public abstract class AbstractDao<T> implements IDAO<T> {
 
   void retrieveEventInfo(ResultSet rs, List<Event> events) throws SQLException {
     while(rs.next()) {
+      int eventId = rs.getInt("event_id");
       String eventName = rs.getString("event_name");
       String eventDescription = rs.getString("event_description");
       LocalDateTime eventStart = rs.getTimestamp("event_start").toLocalDateTime();
@@ -33,6 +34,7 @@ public abstract class AbstractDao<T> implements IDAO<T> {
       venue.setStreetNumber(streetNum);
       venue.setCity(cityObj);
 
+      event.setEventID(eventId);
       event.setEventName(eventName);
       event.setEventDescription(eventDescription);
       event.setEventStart(eventStart);

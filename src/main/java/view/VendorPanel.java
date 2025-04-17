@@ -8,13 +8,14 @@ import javax.swing.*;
 import controller.Features;
 import model.Event;
 import model.EventOrganizer;
+import model.Vendor;
 
 
-public class VendorPane extends JPanel {
+public class VendorPanel extends JPanel {
 
   private final JPanel eventDetailPanel;
 
-  public VendorPane(String vendorUsername, Features controller) {
+  public VendorPanel(Vendor vendor, Features controller) {
     setLayout(new BorderLayout());
 
     //  Title
@@ -26,24 +27,24 @@ public class VendorPane extends JPanel {
     JPanel mainSection = new JPanel(new GridLayout(1, 2));
 
     // Section 1: Upcoming Events in Vendor City
-    List<Event> upcomingInCity = controller.getUpcomingEventsInVendorCity(vendorUsername);
+    List<Event> upcomingInCity = controller.getUpcomingEventsInVendorCity(vendor.getUsername());
     JPanel upcomingPanel = new JPanel();
     upcomingPanel.setLayout(new BoxLayout(upcomingPanel, BoxLayout.Y_AXIS));
     upcomingPanel.setBorder(BorderFactory.createTitledBorder("Upcoming Events in Your City"));
 
     for (Event event : upcomingInCity) {
       JButton eventBtn = new JButton(event.getEventName());
-      eventBtn.addActionListener(e -> showEventDetails(event, vendorUsername, controller));
+      eventBtn.addActionListener(e -> showEventDetails(event, vendor.getUsername(), controller));
       upcomingPanel.add(eventBtn);
     }
 
     //  Section 2: All Event Org Info
-    List<EventOrganizer> allUpcoming = controller.getAllUpcomingEventOrganisers(vendorUsername);
+    List<EventOrganizer> allEventOrganisers = controller.getAllEventOrganisers(vendor.getUsername());
     JPanel allPanel = new JPanel();
     allPanel.setLayout(new BoxLayout(allPanel, BoxLayout.Y_AXIS));
-    allPanel.setBorder(BorderFactory.createTitledBorder("All Upcoming Events"));
+    allPanel.setBorder(BorderFactory.createTitledBorder("All Event Organisers in your city"));
 
-    for (EventOrganizer eventOrg : allUpcoming) {
+    for (EventOrganizer eventOrg : allEventOrganisers) {
       JButton eventBtn = new JButton(eventOrg.getFirstName() + " " + eventOrg.getLastName());
       eventBtn.addActionListener(e -> showEventOrganiserDetails(eventOrg, controller));
       allPanel.add(eventBtn);
@@ -56,26 +57,28 @@ public class VendorPane extends JPanel {
     //  Bottom Section: Read-only event details
     eventDetailPanel = new JPanel();
     eventDetailPanel.setLayout(new BoxLayout(eventDetailPanel, BoxLayout.Y_AXIS));
-    eventDetailPanel.setBorder(BorderFactory.createTitledBorder("Event Details"));
     add(eventDetailPanel, BorderLayout.SOUTH);
   }
 
   //  Show event details for vendor-specific event
   private void showEventDetails(Event event, String vendorUsername, Features controller) {
     eventDetailPanel.removeAll();
+    eventDetailPanel.setBorder(BorderFactory.createTitledBorder("Event Details"));
     eventDetailPanel.add(new JLabel("Vendor: " + vendorUsername));
     addEventLabels(event);
   }
 
   //  Show event details for  event org
   private void showEventOrganiserDetails(EventOrganizer eventOrg, Features controller) {
+
     eventDetailPanel.removeAll();
+    eventDetailPanel.setBorder(BorderFactory.createTitledBorder("Event Organiser Details"));
     eventDetailPanel.add(new JLabel("Event Organiser: " +
             eventOrg.getFirstName() + " " + eventOrg.getLastName()));
     eventDetailPanel.add(new JLabel("Email :" + eventOrg.getEmail()));
     eventDetailPanel.add(new JLabel("Mobile Number :" + eventOrg.getPhone()));
-
-
+    eventDetailPanel.revalidate();
+    eventDetailPanel.repaint();
   }
 
   // Helper to populate event info

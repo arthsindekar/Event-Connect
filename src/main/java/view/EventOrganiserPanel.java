@@ -23,8 +23,14 @@ public class EventOrganiserPanel extends JPanel {
   private SeatCategory seatCategory;
   List<SeatCategory> categoryList;
   EventConnectView eventConnectView;
+  ShowVendorsPanel showVendorsPanel;
+  private EventOrganizer currentOrganizer;
+
+
+
   public EventOrganiserPanel(EventOrganizer currentOrganizer, Features controller,
                              EventConnectViewImpl eventConnectView) {
+    this.currentOrganizer = currentOrganizer;
     categoryList = new ArrayList<>();
     seatCategory = new SeatCategory();
     seatCategory.setCategory("");
@@ -35,7 +41,9 @@ public class EventOrganiserPanel extends JPanel {
     JButton createEventButton = new JButton("Create Event");
     JButton addSeatCategoryButton = new JButton("Add Seat Category");
     JButton allocateSeatsButton = new JButton("Allocate Seats");
+    JButton showVendors = new JButton("Show Vendors");
 
+    bottomPanel.add(showVendors);
     bottomPanel.add(addSeatCategoryButton);
     bottomPanel.add(allocateSeatsButton);
     bottomPanel.add(createEventButton);
@@ -43,20 +51,21 @@ public class EventOrganiserPanel extends JPanel {
 
     createEventButton.addActionListener(e -> {
       try {
-        new CreateEventPane(controller,currentOrganizer);
+        new CreateEventPane(controller,currentOrganizer, eventConnectView);
         //opens the dialog
       } catch (Exception e1) {
         eventConnectView.outputResponse(e1.getMessage());
       }
     });
     addSeatCategoryButton.addActionListener(e -> {
-      new AddSeatCategoryPane(controller);
+      new AddSeatCategoryPane(controller,eventConnectView);
     });
     final List<Event> organiserEvents = controller.getEventListForOrg(currentOrganizer.getUsername());
     final List<Event> allEvents = controller.getAllUpcomingEvents();
+    categoryList = controller.getCategories();
     allocateSeatsButton.addActionListener(e -> {
       try {
-        new SeatAllocationPane(controller, organiserEvents, categoryList); // `seatCategories` must be tracked
+        new SeatAllocationPane(controller, organiserEvents, categoryList,eventConnectView); // `seatCategories` must be tracked
       } catch (Exception ex) {
         eventConnectView.outputResponse(ex.getMessage());
       }
@@ -79,7 +88,7 @@ public class EventOrganiserPanel extends JPanel {
     JScrollPane mainScrollPane = new JScrollPane(centerPanel);
     add(mainScrollPane, BorderLayout.CENTER);
 
-
+    showVendorButtonAction(showVendors,organiserEvents);
     setVisible(true);
     loadEvents(organiserEvents);
     loadAllEvents(allEvents);
@@ -87,23 +96,37 @@ public class EventOrganiserPanel extends JPanel {
 
   private void loadEvents(List<Event> events) {
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
     for (Event event : events) {
       String buttonText = "<html><b>" + event.getEventName() + "</b><br>"
               + formatter.format(event.getEventStart()) + " to "
               + formatter.format(event.getEventEnd()) + "</html>";
 
       JButton eventButton = new JButton(buttonText);
+
       eventButton.addActionListener((ActionEvent e) -> {
-        new EditEventPane(event); // open edit pane
+        boolean readOnly = false;
+        new EditEventPane(event, controller, eventConnectView, readOnly); // open edit pane
       });
 
       organiserEventsPanel.add(eventButton);
     }
 
-
-    //organiserEventsPanel.revalidate();
-    //organiserEventsPanel.repaint();
   }
+
+  private void showVendorButtonAction(JButton showVendorsButton, List<Event> eventList) {
+    showVendorsButton.addActionListener(e -> {
+      showVendorsPanel = new ShowVendorsPanel(controller,currentOrganizer,eventList,eventConnectView);
+
+      JFrame vendorFrame = new JFrame("Available Vendors");
+      vendorFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+      vendorFrame.setSize(700, 500);
+      vendorFrame.setLocationRelativeTo(null);
+      vendorFrame.setContentPane(showVendorsPanel);
+      vendorFrame.setVisible(true);
+    });
+  }
+
 
   private void loadAllEvents(List<Event> events) {
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -114,17 +137,12 @@ public class EventOrganiserPanel extends JPanel {
 
       JButton eventButton = new JButton(buttonText);
       eventButton.addActionListener((ActionEvent e) -> {
-        new EditEventPane(event); // open edit pane
+        boolean readonly = true;
+        new EditEventPane(event,controller,eventConnectView,readonly); // open edit pane
       });
 
       allEventsPanel.add(eventButton);
     }
-  }
-
-  public void refresh() {
-    organiserEventsPanel.removeAll(); // remove existing buttons
-    List<Event> updatedEvents = controller.getAllUpcomingEvents(); // fetch fresh list
-    loadEvents(updatedEvents); // rebuild panel
   }
 
 }

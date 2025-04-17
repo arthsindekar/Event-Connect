@@ -9,7 +9,7 @@ import controller.Features;
 
 
 public class AddSeatCategoryPane extends JDialog {
-  public AddSeatCategoryPane(Features controller) {
+  public AddSeatCategoryPane(Features controller,EventConnectView eventConnectView) {
     setTitle("Add Seat Category");
     setModal(true);
     setSize(300, 150);
@@ -30,6 +30,8 @@ public class AddSeatCategoryPane extends JDialog {
       } else {
         JOptionPane.showMessageDialog(this, "Category cannot be empty");
       }
+      eventConnectView.refreshEventOrganiser(controller);
+      dispose();
     });
 
     add(panel, BorderLayout.CENTER);

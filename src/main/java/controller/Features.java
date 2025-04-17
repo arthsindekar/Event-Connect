@@ -7,6 +7,8 @@ import java.util.List;
 import model.Event;
 import model.EventOrganizer;
 import model.Performer;
+import model.SeatCategory;
+import model.Vendor;
 import model.Venue;
 
 import java.util.List;
@@ -36,7 +38,7 @@ public interface Features {
 
   void addSeatCategory(String category);
 
-  void allocateSeat(Event event, String category, int seatCount, int price);
+  void allocateSeat(Event event, String category, int seatCount, int price) throws SQLException;
 
   void cancelRegistration(int eventID, String performerId);
 
@@ -48,11 +50,21 @@ public interface Features {
 
   Event getEventDetails(int eventId);
 
-  List<EventOrganizer> getAllUpcomingEventOrganisers(String vendorUsername);
+  List<EventOrganizer> getAllEventOrganisers(String vendorUsername);
 
   List<Event> getPerformerRegisteredEvents(String performerUsername);
 
   List<Venue> getVenueList();
 
   List<Event> getEventListForOrg(String eventOrganizerUsername);
+
+  List<SeatCategory> getCategories();
+
+  void updateEvent(Event event) throws SQLException;
+
+  List<Vendor> getAllVendorsForOrganiser(EventOrganizer currentOrganizer);
+
+  void hireVendorForEvent(Vendor vendor, Event event);
+
+  List<Review> getReviewsForEvent(Event event);
 }

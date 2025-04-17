@@ -8,6 +8,7 @@ import javax.swing.JPanel;
 import controller.Features;
 import model.Audience;
 import model.City;
+import model.Performer;
 import model.User;
 
 
@@ -22,6 +23,7 @@ import controller.Features;
 import model.Event;
 import model.EventOrganizer;
 import model.SeatCategory;
+import model.Vendor;
 import model.Venue;
 
 public class EventConnectViewImpl extends JFrame implements EventConnectView {
@@ -32,47 +34,9 @@ public class EventConnectViewImpl extends JFrame implements EventConnectView {
   private CardLayout cardLayout;
   private AudiencePanel audiencePanel;
   private EventOrganiserPanel eventOrganizerPanel;
-//  public EventConnectViewImpl(EventOrganizer currentOrganizer, Features controller) {
-//
-//    mainPanel = new JPanel(new BorderLayout());
-//
-//    JButton createEventButton = new JButton("Create Event");
-//
-//    JButton addSeatCategoryButton = new JButton("Add Seat Category");
-//    JButton allocateSeatsButton = new JButton("Allocate Seats");
-//    JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
-//    bottomPanel.add(addSeatCategoryButton);
-//    bottomPanel.add(allocateSeatsButton);
-//    bottomPanel.add(createEventButton);
-//    mainPanel.add(bottomPanel, BorderLayout.SOUTH);
-//    //  Add button listener
-//    //List<Venue> venueList = controller.getVenueList();
-//    createEventButton.addActionListener(e -> {
-//      try {
-//        new CreateEventPane(controller,currentOrganizer);
-//        //opens the dialog
-//      } catch (Exception e1) {
-//        outputResponse(e1.getMessage());
-//      }
-//    });
-//    addSeatCategoryButton.addActionListener(e -> {
-//      new AddSeatCategoryPane(controller);
-//    });
-//
-//    List<Event> events = controller.getEventListForOrg(currentOrganizer.getUsername());
-//    allocateSeatsButton.addActionListener(e -> {
-//      try {
-//        new SeatAllocationPane(controller, events, seatCategories); // `seatCategories` must be tracked
-//      } catch (Exception ex) {
-//        outputResponse(ex.getMessage());
-//      }
-//    });
-//
-//    // Load and add the EventOrgView with event buttons
-//   // EventOrgView eventOrgView = new EventOrgView(events,controller);
-//   // mainPanel.add(eventOrgView, BorderLayout.CENTER);
-//
-//  }
+  private PerformerPanel performerPanel;
+  private VendorPanel vendorPanel;
+
 
 
 
@@ -90,18 +54,56 @@ public class EventConnectViewImpl extends JFrame implements EventConnectView {
 
     EventOrganizer eventOrganizer = new EventOrganizer();
     eventOrganizer.setUsername("org1");
+    Performer performer = new Performer();
+    performer.setUsername("perf1");
+    Vendor vendor = new Vendor();
+    vendor.setUsername("vendor1");
+    vendor.setCity(new City("New York", "NY"));
+    performerPanel = new PerformerPanel(performer,features,this);
+
+    vendorPanel =  new VendorPanel(vendor,features);
     eventOrganizerPanel = new EventOrganiserPanel(eventOrganizer, features,this);
     mainPanel.add(audiencePanel, "Audience");
     mainPanel.add(eventOrganizerPanel, "EventOrganizer");
+    mainPanel.add(performerPanel, "Performer");
+    mainPanel.add(vendorPanel, "Vendor");
     add(mainPanel);
-   // cardLayout.show(mainPanel, "Audience");
+    // cardLayout.show(mainPanel, "Audience");
     cardLayout.show(mainPanel, "EventOrganizer");
+    //cardLayout.show(mainPanel, "Performer");
+    //cardLayout.show(mainPanel, "Vendor");
     setTitle("Event Connect");
     setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     setSize(800, 600);
     setLocationRelativeTo(null);
     setVisible(true);
   }
+
+  @Override
+  public void refreshEventOrganiser(Features features) {
+    mainPanel.remove(eventOrganizerPanel);
+    EventOrganizer eventOrganizer = new EventOrganizer();
+    eventOrganizer.setUsername("org1");
+    eventOrganizerPanel = new EventOrganiserPanel(eventOrganizer, features,this);
+    mainPanel.add(eventOrganizerPanel, "EventOrganizer");
+
+    cardLayout.show(mainPanel, "EventOrganizer");
+    repaint();
+    revalidate();
+  }
+
+  @Override
+  public void refreshPerformer(Features features) {
+    mainPanel.remove(performerPanel);
+    Performer performer = new Performer();
+    performer.setUsername("perf1");
+    performerPanel = new PerformerPanel(performer, features,this);
+    mainPanel.add(performerPanel, "Performer");
+    cardLayout.show(mainPanel, "Performer");
+    repaint();
+    revalidate();
+  }
+
   @Override
   public void outputResponse(String data) {
     JOptionPane.showMessageDialog(this, data, "Message",

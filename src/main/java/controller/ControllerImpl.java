@@ -16,6 +16,8 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
+
+import model.Audience;
 import model.City;
 import model.CreditCard;
 import model.DAO.CreditCardDAO;
@@ -25,8 +27,10 @@ import model.Event;
 import model.EventOrganizer;
 import model.Review;
 import model.SeatAllocation;
+import model.SeatCategory;
 import model.Ticket;
 import model.User;
+import model.Vendor;
 import model.Venue;
 import model.DAO.DatabaseUtil;
 import model.DAO.EventDAO;
@@ -63,23 +67,25 @@ public class ControllerImpl implements Features, IController {
 
   public void addSeatCategory(String category) {
     this.DAO = new SeatCategoryDao();
-
+    SeatCategory seatCategory = new SeatCategory();
+    seatCategory.setCategory(category);
     try {
-      this.DAO.save(category);
+      this.DAO.save(seatCategory);
     } catch (Exception e) {
       this.view.outputResponse(e.getMessage());
     }
 
   }
 
-  public void allocateSeat(Event event, String category, int seatCount, int price) {
+  public void allocateSeat(Event event, String category, int seatCount, int price) throws SQLException {
     this.DAO = new SeatAllocationDAO();
+
     SeatAllocation seatAllocation = new SeatAllocation(event, seatCount, price, category);
 
     try {
       this.DAO.save(seatAllocation);
     } catch (Exception e) {
-      this.view.outputResponse(e.getMessage());
+      throw new SQLException(e);
     }
 
   }
@@ -136,7 +142,7 @@ public class ControllerImpl implements Features, IController {
     return null;
   }
 
-  public List<EventOrganizer> getAllUpcomingEventOrganisers(String vendorUsername) {
+  public List<EventOrganizer> getAllEventOrganisers(String vendorUsername) {
     List<EventOrganizer> eventOrganizerList = new ArrayList();
 
     try (Connection conn = DatabaseUtil.getConnection()) {
@@ -147,13 +153,13 @@ public class ControllerImpl implements Features, IController {
       while(rs.next()) {
         String firstName = rs.getString("firstname");
         String lastName = rs.getString("lastname");
-        Integer mobileNumber = rs.getInt("mobilenumber");
+        String mobileNumber = rs.getString("mobile_number");
         String email = rs.getString("emailid");
         EventOrganizer eventOrganizer = new EventOrganizer();
         eventOrganizer.setFirstName(firstName);
         eventOrganizer.setLastName(lastName);
         eventOrganizer.setEmail(email);
-        eventOrganizer.setPhone(mobileNumber.toString());
+        eventOrganizer.setPhone(mobileNumber);
         eventOrganizerList.add(eventOrganizer);
       }
     } catch (SQLException e) {
@@ -197,6 +203,7 @@ public class ControllerImpl implements Features, IController {
       ResultSet rs = stmt.executeQuery();
 
       while(rs.next()) {
+        int eventId = rs.getInt("event_id");
         String eventName = rs.getString("event_name");
         String description = rs.getString("event_description");
         String eventType = rs.getString("event_Type");
@@ -207,6 +214,7 @@ public class ControllerImpl implements Features, IController {
         int num_performers = rs.getInt("num_performers");
         int available_tickets = rs.getInt("available_tickets");
         Event event = new Event();
+        event.setEventID(eventId);
         event.setEventName(eventName);
         event.setEventDescription(description);
         event.setEventType(eventType);
@@ -229,6 +237,87 @@ public class ControllerImpl implements Features, IController {
       this.view.outputResponse(e.getMessage());
     }
     return eventList;
+  }
+
+  @Override
+  public List<SeatCategory> getCategories() {
+    List<SeatCategory> seatCategories = new ArrayList();
+    try(Connection conn = DatabaseUtil.getConnection();) {
+      CallableStatement stmt = conn.prepareCall("{call get_category}");
+      ResultSet rs = stmt.executeQuery();
+
+      while(rs.next()) {
+        SeatCategory seatCategory = new SeatCategory();
+        String seatCategoryName = rs.getString("category");
+        seatCategory.setCategory(seatCategoryName);
+        seatCategories.add(seatCategory);
+      }
+    } catch (SQLException e) {
+      this.view.outputResponse(e.getMessage());
+    }
+    return seatCategories;
+  }
+
+  @Override
+  public void updateEvent(Event event) throws SQLException {
+    DAO = new EventDAO();
+    try {
+      DAO.update(event);
+    } catch (Exception e) {
+      throw new SQLException(e.getMessage());
+    }
+  }
+
+  @Override
+  public List<Vendor> getAllVendorsForOrganiser(EventOrganizer currentOrganizer) {
+    VendorDAO vendorDAO = new VendorDAO();
+    List<Vendor> vendorList = new ArrayList();
+    try {
+      vendorList = vendorDAO.getAllVendorsForOrganiser(currentOrganizer);
+    } catch (Exception e) {
+      this.view.outputResponse(e.getMessage());
+    }
+    return vendorList;
+  }
+
+  @Override
+  public void hireVendorForEvent(Vendor vendor, Event event) {
+    try(Connection conn = DatabaseUtil.getConnection();) {
+      CallableStatement stmt = conn.prepareCall("{call event_org_hires_vendor(?, ?)}");
+      stmt.setInt(1,event.getEventID());
+      stmt.setString(2, vendor.getUsername());
+      stmt.execute();
+    } catch (SQLException e) {
+      this.view.outputResponse(e.getMessage());
+    }
+  }
+
+  @Override
+  public List<Review> getReviewsForEvent(Event event) {
+    List<Review> reviewList = new ArrayList();
+    try(Connection conn = DatabaseUtil.getConnection();) {
+      CallableStatement stmt = conn.prepareCall("{call display_reviews_for_event_org(?)}");
+      stmt.setInt(1,event.getEventID());
+      ResultSet rs = stmt.executeQuery();
+      while(rs.next()) {
+        Review review = new Review();
+        //title,description,rating,username,e.event_name
+        String title = rs.getString("title");
+        String description = rs.getString("description");
+        int rating = rs.getInt("rating");
+        String username = rs.getString("username");
+        User user = new Audience();
+        user.setUsername(username);
+        review.setTitle(title);
+        review.setUser(user);
+        review.setContent(description);
+        review.setRating(rating);
+        reviewList.add(review);
+      }
+    } catch (SQLException e) {
+      this.view.outputResponse(e.getMessage());
+    }
+    return reviewList;
   }
 
   //utkarsh
