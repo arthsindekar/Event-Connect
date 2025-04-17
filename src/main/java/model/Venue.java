@@ -19,4 +19,9 @@ public class Venue {
     this.zip = zip;
     this.capacity = capacity;
   }
+
+  public String getName() {
+    return name;
+  }
+
 }
