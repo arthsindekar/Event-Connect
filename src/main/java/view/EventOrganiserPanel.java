@@ -91,7 +91,7 @@ public class EventOrganiserPanel extends JPanel {
     showVendorButtonAction(showVendors,organiserEvents);
     setVisible(true);
     loadEvents(organiserEvents);
-    loadAllEvents(allEvents);
+
   }
 
   private void loadEvents(List<Event> events) {
@@ -103,6 +103,10 @@ public class EventOrganiserPanel extends JPanel {
               + formatter.format(event.getEventEnd()) + "</html>";
 
       JButton eventButton = new JButton(buttonText);
+      eventButton.setPreferredSize(new Dimension(500, 90)); // Adjust width and height as needed
+      eventButton.setMaximumSize(new Dimension(350, 90));
+      eventButton.setAlignmentX(Component.CENTER_ALIGNMENT); // Optional: center in BoxLayout
+
 
       eventButton.addActionListener((ActionEvent e) -> {
         boolean readOnly = false;
@@ -128,21 +132,6 @@ public class EventOrganiserPanel extends JPanel {
   }
 
 
-  private void loadAllEvents(List<Event> events) {
-    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    for (Event event : events) {
-      String buttonText = "<html><b>" + event.getEventName() + "</b><br>"
-              + formatter.format(event.getEventStart()) + " to "
-              + formatter.format(event.getEventEnd()) + "</html>";
 
-      JButton eventButton = new JButton(buttonText);
-      eventButton.addActionListener((ActionEvent e) -> {
-        boolean readonly = true;
-        new EditEventPane(event,controller,eventConnectView,readonly); // open edit pane
-      });
-
-      allEventsPanel.add(eventButton);
-    }
-  }
 
 }
