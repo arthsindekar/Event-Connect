@@ -32,6 +32,7 @@ public class PersonalizedEventDialog extends JDialog {
     bookButton.addActionListener(e -> {
       ChooseSeatDialog chooseSeatDialog = new ChooseSeatDialog(this, event, user, features);
       chooseSeatDialog.setVisible(true);
+      dispose();
     });
     JPanel buttonPanel = new JPanel();
     buttonPanel.add(bookButton);

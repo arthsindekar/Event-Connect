@@ -1,7 +1,7 @@
 package model;
 
 public class Review {
-  private int id;
+  private Integer id;
   private String title;
   private String content;
   private int rating;
@@ -11,12 +11,13 @@ public class Review {
   public Review() {
   }
 
-  public Review(int id, String title, String content, int rating, User user) {
+  public Review(Integer id, String title, String content, int rating, User user, Event event) {
     this.id = id;
     this.title = title;
     this.content = content;
     this.rating = rating;
     this.user = user;
+    this.event = event;
   }
 
   public User getUser() {
@@ -57,5 +58,13 @@ public class Review {
 
   public void setEvent(Event event) {
     this.event = event;
+  }
+
+  public Event getEvent() {
+    return event;
+  }
+
+  public Integer getId() {
+    return id;
   }
 }

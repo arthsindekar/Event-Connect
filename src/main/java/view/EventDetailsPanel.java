@@ -1,5 +1,6 @@
 package view;
 
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -16,10 +17,12 @@ import model.Event;
 
 public class EventDetailsPanel extends JPanel {
 
+  private GridBagConstraints gbc;
+
   public EventDetailsPanel(Event event, Features features) {
     setLayout(new GridBagLayout());
     setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-    GridBagConstraints gbc = new GridBagConstraints();
+    gbc = new GridBagConstraints();
     gbc.insets = new Insets(5, 5, 5, 5);
     gbc.anchor = GridBagConstraints.WEST;
 
@@ -44,6 +47,7 @@ public class EventDetailsPanel extends JPanel {
     descriptionArea.setEditable(false);
     descriptionArea.setBackground(getBackground());
     JScrollPane descriptionScrollPane = new JScrollPane(descriptionArea);
+    descriptionScrollPane.setMinimumSize(new Dimension(380, 60));
     descriptionScrollPane.setBorder(null);
     add(descriptionScrollPane, gbc);
 
@@ -93,6 +97,9 @@ public class EventDetailsPanel extends JPanel {
     JLabel categoryLabel = new JLabel(event.getEventType());
     categoryLabel.setFont(valueFont);
     add(categoryLabel, gbc);
+  }
 
+  GridBagConstraints getGbc() {
+    return gbc;
   }
 }

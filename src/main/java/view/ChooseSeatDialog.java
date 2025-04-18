@@ -45,7 +45,9 @@ public class ChooseSeatDialog extends JDialog {
       PaymentDialog paymentDialog = new PaymentDialog(this, event, user, features,
               chooseSeatsPanel.getSelectedSeats());
       paymentDialog.setVisible(true);
+      dispose();
     });
+    cancelButton.addActionListener(e -> dispose());
     add(buttonPanel, BorderLayout.SOUTH);
     pack();
   }

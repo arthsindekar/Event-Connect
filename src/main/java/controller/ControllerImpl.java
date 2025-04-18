@@ -1,10 +1,8 @@
-//
-// Source code recreated from a .class file by IntelliJ IDEA
-// (powered by FernFlower decompiler)
-//
-
 package controller;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -18,11 +16,12 @@ import java.util.stream.Collectors;
 
 
 import model.Audience;
-import model.City;
 import model.CreditCard;
 import model.DAO.CreditCardDAO;
+import model.DAO.ReviewDAO;
 import model.DAO.SeatAllocationDAO;
 import model.DAO.TicketDAO;
+import model.DAO.UserDAO;
 import model.Event;
 import model.EventOrganizer;
 import model.Review;
@@ -44,13 +43,12 @@ import view.EventConnectViewImpl;
 
 public class ControllerImpl implements Features, IController {
   IDAO DAO;
-  EventConnectView view = new EventConnectViewImpl();
-  List<Event> events = new ArrayList();
   PerformerDAO performerDAO;
 
-  public ControllerImpl() {
-  }
+  EventConnectView view;
+
   public ControllerImpl(EventConnectView eventConnectView) {
+    this.view = eventConnectView;
     eventConnectView.addFeatures(this);
   }
 
@@ -320,91 +318,106 @@ public class ControllerImpl implements Features, IController {
     return reviewList;
   }
 
+  @Override
+  public void createUser(String username,String firstName, String lastName, String password,
+                         String emailId, String phone, String role, String food, Integer age,
+                         String city, String state, String orgName, String perfType,
+                         String perfDescription, String vendorType, Integer rate) {
+    UserDAO userDAO = new UserDAO();
+    try {
+      userDAO.userSignup(username, firstName, lastName, password, emailId, phone, role,
+              food, age, city, state, orgName, perfType, perfDescription, vendorType, rate);
+      view.outputResponse("User created successfully, Please Login");
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+  }
+
+  @Override
+  public void downloadTickets(String eventName, LocalDateTime eventStart, LocalDateTime eventEnd,
+                              String seatList, int price) throws IOException {
+    String fileName = "tickets.txt";
+    File file = new File(fileName);
+    try (FileWriter fileWriter = new FileWriter(file)) {
+      fileWriter.append(eventName).append("\n");
+      fileWriter.append(String.valueOf(eventStart)).append(" to ");
+      fileWriter.append(String.valueOf(eventEnd)).append("\n");
+      fileWriter.append(seatList).append("\n");
+      if (price != 0) {
+        fileWriter.append("Total: $").append(String.valueOf(price)).append("\n");
+      }
+    }
+    catch (IOException e) {
+      throw new IOException(e.getMessage());
+    }
+  }
+
   //utkarsh
   @Override
   public List<Event> getRegisteredEvents(User user) {
-    EventDAO eventDAO = new EventDAO();
-    List<Event> eventList = eventDAO.getAudienceEvents(user);
+    List<Event> eventList = new ArrayList<>();
+    try {
+      EventDAO eventDAO = new EventDAO();
+      eventList = eventDAO.getAudienceEvents(user);
+
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
     return eventList.stream().filter(Event::isActive).collect(Collectors.toList());
   }
 
-  private List<Event> getEvents() {
-    List<Event> events = new ArrayList<>();
-    City city1 = new City("Boston", "MA");
-    Venue venue = new Venue(1, "Cultural Center", 75, "Huntington Street",
-            city1, "02155", 100);
-    EventOrganizer organizer1 = new EventOrganizer("CulturalCell", null, null, null, null, null,
-            city1, "Northeastern cultural cell", 54);
-    List<SeatAllocation> seatAllocations = new ArrayList<>();
-    int seatCount = 24;
-    SeatAllocation seatAllocation1 = new SeatAllocation(seatCount, 15, "Bronze");
-    SeatAllocation seatAllocation2 = new SeatAllocation(seatCount, 25, "Silver");
-    SeatAllocation seatAllocation3 = new SeatAllocation(seatCount, 30, "Gold");
-    List<Ticket> tickets = new ArrayList<>();
-    for(int i = 0; i < seatCount / 6; i++) {
-      Character c = (char) (i + 65);
-      for(int j = 0; j < 6; j++) {
-        //Ticket ticket = new Ticket(i+j, c.toString() + (j + 1), null, null);
-        //tickets.add(ticket);
-      }
-    }
-
-    seatAllocation1.setTickets(tickets);
-    seatAllocation2.setTickets(tickets);
-    seatAllocation3.setTickets(tickets);
-    seatAllocations.add(seatAllocation1);
-    seatAllocations.add(seatAllocation2);
-    seatAllocations.add(seatAllocation3);
-    Event event1 = new Event(1, "Diwali Celebration", "Festival of lights",
-            "Festival", LocalDateTime.of(2025, 10, 28, 10, 0),
-            LocalDateTime.of(2025, 10, 28, 12, 0), true, venue,
-            "Offline", organizer1, null, 0, 0, seatAllocations);
-    Event event2 = new Event(1, "Career Studio", "Career workshop",
-            "Conference", LocalDateTime.of(2025, 5, 10, 11, 0),
-            LocalDateTime.of(2025, 5, 11, 11, 30), true, venue,
-            "Offline", organizer1, null, 0, 0, seatAllocations);
-    events.add(event1);
-    events.add(event2);
-    events.add(event1);
-    events.add(event2);
-    events.add(event1);
-    events.add(event2);
-    events.add(event1);
-    events.add(event2);
-    return events;
-  }
 
   @Override
   public List<Event> getPersonalizedEvents(User user) {
-    EventDAO eventDAO = new EventDAO();
-    List<Event> eventList = eventDAO.getPersonalizedEvents(user);
+    List<Event> eventList = new ArrayList<>();
+    try {
+      EventDAO eventDAO = new EventDAO();
+      eventList = eventDAO.getPersonalizedEvents(user);
+
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
     return eventList.stream().filter(Event::isActive).collect(Collectors.toList());
   }
 
   @Override
   public List<Event> getAttendedEvents(User user) {
-    return getEvents();
+    List<Event> eventList = new ArrayList<>();
+    try {
+      EventDAO eventDAO = new EventDAO();
+      eventList = eventDAO.getAudienceEvents(user);
+
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+    return eventList.stream().filter(event -> !event.isActive()).collect(Collectors.toList());
   }
 
   @Override
   public Review getReview(User user, Event event) {
-    Review review1 = new Review(1, "Awesome Event !!!", "The event was great, the food " +
-            "arrangements and celebration was really good", 3, user);
-    event.addReview(review1);
-    List<Review> reviewsList = event.getReviews();
-    reviewsList =reviewsList.stream().filter(review -> review.getUser().equals(user))
-            .collect(Collectors.toList());
-    if (reviewsList.isEmpty()) {
+    Review review = null;
+    try {
+      ReviewDAO reviewDAO = new ReviewDAO();
+      review = reviewDAO.getReviewForAudience(event, user);
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+    if (review == null) {
       return null;
     }
-    return null;//reviewsList.get(0);
+    return review;
   }
 
   @Override
   public Map<String, Boolean> getSeatList(Event event, String category) {
     Map<String, Boolean> seatList = new TreeMap<>();
-    TicketDAO ticketDAO = new TicketDAO();
-    List<Ticket> tickets = ticketDAO.getAllSeats(event);
+    List<Ticket> tickets = null;
+    try {
+      TicketDAO ticketDAO = new TicketDAO();
+      tickets = ticketDAO.getAllSeats(event);
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
     for (Ticket ticket : tickets) {
       if (ticket.getCategory().equals(category)) {
         if (ticket.getOrderId() != 0 || LocalDateTime.now().isBefore(ticket.getHoldUntil())) {
@@ -420,8 +433,17 @@ public class ControllerImpl implements Features, IController {
 
   @Override
   public void reserveTickets(Event event, Map<String, List<String>> selectedSeats) {
-    TicketDAO ticketDAO = new TicketDAO();
-    List<Ticket> tickets = ticketDAO.getAllSeats(event);
+    try {
+      TicketDAO ticketDAO = new TicketDAO();
+      List<Ticket> tickets = ticketDAO.getAllSeats(event);
+      String idList = getIdList(selectedSeats, tickets);
+      ticketDAO.reserveTickets(idList);
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+  }
+
+  private String getIdList(Map<String, List<String>> selectedSeats, List<Ticket> tickets) {
     List<Integer> ticketIds = new ArrayList<>();
     for (String category : selectedSeats.keySet()) {
       List<String> seats = selectedSeats.get(category);
@@ -437,12 +459,114 @@ public class ControllerImpl implements Features, IController {
     List<String> ticketIdString = new ArrayList<>();
     ticketIds.forEach(id -> ticketIdString.add(id.toString()));
     String idList = String.join(",", ticketIdString);
-    ticketDAO.reserveTickets(idList);
+    return idList;
   }
 
   @Override
   public List<CreditCard> getCreditCards(User user) {
-    CreditCardDAO creditCardDAO = new CreditCardDAO();
-    return creditCardDAO.getUserCreditCards(user);
+    List<CreditCard> creditCardList = new ArrayList<>();
+    try {
+      CreditCardDAO creditCardDAO = new CreditCardDAO();
+      creditCardList = creditCardDAO.getUserCreditCards(user);
+
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+    return creditCardList;
+  }
+
+  @Override
+  public void addCreditCard(CreditCard creditCard, User user) {
+    try {
+      CreditCardDAO creditCardDAO = new CreditCardDAO();
+      creditCardDAO.addCreditCard(creditCard.getCardNumber(), creditCard.getCardHolderName(),
+              creditCard.getExpiryMonth(), creditCard.getCvv(), user);
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+  }
+
+  @Override
+  public void generateInvoice(Event event, User user, Map<String, List<String>> selectedSeats,
+                              CreditCard creditCard) {
+    try {
+      TicketDAO ticketDAO = new TicketDAO();
+      List<Ticket> tickets = ticketDAO.getAllSeats(event);
+      String idList = getIdList(selectedSeats, tickets);
+      ticketDAO.generateTicketInvoice(idList, user, String.valueOf(creditCard.getCardNumber()));
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+  }
+
+  @Override
+  public void audiencePageRefresh(User user, Features features) {
+    ((EventConnectViewImpl) view).audiencePageRefresh(features, user);
+  }
+
+  @Override
+  public void cancelPayment(Event event, Map<String, List<String>> selectedSeats) {
+    try {
+      TicketDAO ticketDAO = new TicketDAO();
+      List<Ticket> tickets = ticketDAO.getAllSeats(event);
+      String idList = getIdList(selectedSeats, tickets);
+      ticketDAO.cancelPayment(idList);
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+  }
+
+  @Override
+  public List<Ticket> getTicketsForEvent(Event event, User user) {
+    List<Ticket> tickets = new ArrayList<>();
+    try {
+      TicketDAO ticketDAO = new TicketDAO();
+      tickets = ticketDAO.getTicketForAudienceEvent(event, user);
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+    return tickets;
+  }
+
+  @Override
+  public void cancelTicket(Integer orderId) {
+    try {
+      TicketDAO ticketDAO = new TicketDAO();
+      ticketDAO.cancelTicket(orderId);
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+  }
+
+  @Override
+  public void addReview(Review review) {
+    try {
+      ReviewDAO reviewDAO = new ReviewDAO();
+      reviewDAO.addReview(review);
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+  }
+
+  @Override
+  public void deleteReview(Review review) {
+    try {
+      ReviewDAO reviewDAO = new ReviewDAO();
+      reviewDAO.deleteReview(review);
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+  }
+
+  @Override
+  public User loginUser(String username, String password, String role) {
+    User user = null;
+    try {
+      UserDAO userDAO = new UserDAO();
+      user = userDAO.loginUser(username, password, role);
+    } catch (Exception e) {
+      view.outputResponse(e.getMessage());
+    }
+    return user;
   }
 }

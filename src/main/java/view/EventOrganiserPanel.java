@@ -91,7 +91,13 @@ public class EventOrganiserPanel extends JPanel {
     showVendorButtonAction(showVendors,organiserEvents);
     setVisible(true);
     loadEvents(organiserEvents);
-
+    JButton signOutButton = new JButton("Sign Out");
+    signOutButton.setBackground(Color.WHITE);
+    signOutButton.setFocusPainted(false);
+    bottomPanel.add(signOutButton);
+    signOutButton.addActionListener(e -> {
+      eventConnectView.showPanel("Login");
+    });
   }
 
   private void loadEvents(List<Event> events) {

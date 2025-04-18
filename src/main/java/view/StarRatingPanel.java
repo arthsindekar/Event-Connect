@@ -96,4 +96,8 @@ public class StarRatingPanel extends JPanel {
     }
   }
 
+  public int getRating() {
+    return rating;
+  }
+
 }

@@ -15,13 +15,14 @@ public class VendorPanel extends JPanel {
 
   private final JPanel eventDetailPanel;
 
-  public VendorPanel(Vendor vendor, Features controller) {
+  public VendorPanel(Vendor vendor, Features controller, EventConnectViewImpl eventConnectView) {
     setLayout(new BorderLayout());
-
+    JPanel topPanel = new JPanel();
     //  Title
     JLabel title = new JLabel("Vendor Dashboard", SwingConstants.CENTER);
     title.setFont(new Font("Arial", Font.BOLD, 18));
-    add(title, BorderLayout.NORTH);
+    topPanel.add(title);
+    add(topPanel, BorderLayout.NORTH);
 
     //  Main content: 2 sections
     JPanel mainSection = new JPanel(new GridLayout(1, 2));
@@ -56,6 +57,13 @@ public class VendorPanel extends JPanel {
 
     //  Bottom Section: Read-only event details
     eventDetailPanel = new JPanel();
+    JButton signOutButton = new JButton("Sign Out");
+    signOutButton.setBackground(Color.WHITE);
+    signOutButton.setFocusPainted(false);
+    topPanel.add(signOutButton);
+    signOutButton.addActionListener(e -> {
+      eventConnectView.showPanel("Login");
+    });
     eventDetailPanel.setLayout(new BoxLayout(eventDetailPanel, BoxLayout.Y_AXIS));
     add(eventDetailPanel, BorderLayout.SOUTH);
   }

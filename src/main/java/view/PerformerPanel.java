@@ -18,10 +18,12 @@ public class PerformerPanel extends JPanel {
   {
     setLayout(new BorderLayout());
     this.eventConnectView = eventConnectView;
+    JPanel topPanel = new JPanel();
     // Title label
     JLabel title = new JLabel("Performer Dashboard", SwingConstants.CENTER);
     title.setFont(new Font("Arial", Font.BOLD, 18));
-    add(title, BorderLayout.NORTH);
+    topPanel.add(title);
+    add(topPanel, BorderLayout.NORTH);
 
     JPanel mainSection = new JPanel(new GridLayout(1, 2));
 
@@ -59,6 +61,13 @@ public class PerformerPanel extends JPanel {
     //  Event detail panel
     eventDetailPanel = new JPanel();
     eventDetailPanel.setLayout(new BoxLayout(eventDetailPanel, BoxLayout.Y_AXIS));
+    JButton signOutButton = new JButton("Sign Out");
+    signOutButton.setBackground(Color.WHITE);
+    signOutButton.setFocusPainted(false);
+    topPanel.add(signOutButton);
+    signOutButton.addActionListener(e -> {
+      ((EventConnectViewImpl) eventConnectView).showPanel("Login");
+    });
     add(eventDetailPanel, BorderLayout.SOUTH);
   }
 

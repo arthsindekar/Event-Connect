@@ -1,5 +1,6 @@
 package controller;
 
+import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -7,6 +8,7 @@ import java.util.List;
 import model.Event;
 import model.EventOrganizer;
 import model.Performer;
+import model.Ticket;
 import model.SeatCategory;
 import model.Vendor;
 import model.Venue;
@@ -34,6 +36,13 @@ public interface Features {
 
   List<CreditCard> getCreditCards(User user);
 
+  void addCreditCard(CreditCard creditCard, User user);
+
+  void generateInvoice(Event event, User user, Map<String, List<String>> selectedSeats,
+                       CreditCard creditCard);
+
+  void audiencePageRefresh(User user, Features features);
+
   void addEvent(Event event) throws SQLException;
 
   void addSeatCategory(String category);
@@ -58,6 +67,18 @@ public interface Features {
 
   List<Event> getEventListForOrg(String eventOrganizerUsername);
 
+  void cancelPayment(Event event, Map<String, List<String>> selectedSeats);
+
+  List<Ticket> getTicketsForEvent(Event event, User user);
+
+  void cancelTicket(Integer orderId);
+
+  void addReview(Review review);
+
+  void deleteReview(Review review);
+
+  User loginUser(String username, String password, String role);
+
   List<SeatCategory> getCategories();
 
   void updateEvent(Event event) throws SQLException;
@@ -67,4 +88,12 @@ public interface Features {
   void hireVendorForEvent(Vendor vendor, Event event);
 
   List<Review> getReviewsForEvent(Event event);
+
+  void createUser(String username,String firstName, String lastName, String password,
+                  String emailId, String phone, String role, String food, Integer age,
+                  String city, String state, String orgName, String perfType,
+                  String perfDescription, String vendorType, Integer rate);
+
+  void downloadTickets(String eventName, LocalDateTime eventStart, LocalDateTime eventEnd,
+                       String seatList, int price) throws IOException;
 }

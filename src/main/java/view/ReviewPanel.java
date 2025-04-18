@@ -14,15 +14,23 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.border.Border;
 
+import model.Event;
 import model.Review;
+import model.User;
 
 public class ReviewPanel extends JPanel {
 
   private StarRatingPanel starRatingPanel;
   private JTextArea contentArea;
   private JTextField titleField;
+  private User user;
+  private Event event;
+  private Review review;
 
-  public ReviewPanel(Review review) {
+  public ReviewPanel(Review review, User user, Event event) {
+    this.user = user;
+    this.event = event;
+    this.review = review;
     setLayout(new GridBagLayout());
     setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
     GridBagConstraints gbc = new GridBagConstraints();
@@ -67,6 +75,15 @@ public class ReviewPanel extends JPanel {
     JScrollPane contentScrollPane = new JScrollPane(contentArea);
     contentScrollPane.setBorder(null);
     add(contentScrollPane, gbc);
+  }
+
+  public Review getReview() {
+    if(review == null) {
+      return new Review(null, titleField.getText(), contentArea.getText(),
+              starRatingPanel.getRating(), user, event);
+    }
+    return new Review(review.getId(), titleField.getText(), contentArea.getText(),
+            starRatingPanel.getRating(), user, event);
   }
 
   @Override
