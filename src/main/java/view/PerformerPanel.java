@@ -13,9 +13,11 @@ public class PerformerPanel extends JPanel {
   private final JPanel upcomingPanel;
   private final JPanel eventDetailPanel;
   private EventConnectView eventConnectView;
+  private Performer performer;
 
   public PerformerPanel(Performer performer, Features controller,EventConnectView eventConnectView)
   {
+    this.performer = performer;
     setLayout(new BorderLayout());
     this.eventConnectView = eventConnectView;
     JPanel topPanel = new JPanel();
@@ -137,6 +139,10 @@ public class PerformerPanel extends JPanel {
     buttonPanel.add(confirmBtn);
     buttonPanel.add(cancelBtn);
     return buttonPanel;
+  }
+
+  Performer getPerformer(){
+    return performer;
   }
 
 }

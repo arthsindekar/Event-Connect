@@ -98,8 +98,7 @@ public class EventConnectViewImpl extends JFrame implements EventConnectView {
   public void refreshPerformer(Features features) {
 
     mainPanel.remove(performerPanel);
-    Performer performer = new Performer();
-    performer.setUsername("perf1");
+    Performer performer = performerPanel.getPerformer();
     performerPanel = new PerformerPanel(performer, features,this);
     mainPanel.add(performerPanel, "Performer");
     cardLayout.show(mainPanel, "Performer");
