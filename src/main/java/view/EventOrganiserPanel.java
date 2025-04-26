@@ -137,6 +137,9 @@ public class EventOrganiserPanel extends JPanel {
     });
   }
 
+  EventOrganizer getCurrentOrganizer() {
+    return currentOrganizer;
+  }
 
 
 

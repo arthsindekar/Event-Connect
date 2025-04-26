@@ -82,9 +82,10 @@ public class EventConnectViewImpl extends JFrame implements EventConnectView {
 
   @Override
   public void refreshEventOrganiser(Features features) {
+
     mainPanel.remove(eventOrganizerPanel);
-    EventOrganizer eventOrganizer = new EventOrganizer();
-    eventOrganizer.setUsername("org1");
+    EventOrganizer eventOrganizer = eventOrganizerPanel.getCurrentOrganizer();
+
     eventOrganizerPanel = new EventOrganiserPanel(eventOrganizer, features,this);
     mainPanel.add(eventOrganizerPanel, "EventOrganizer");
 
@@ -95,6 +96,7 @@ public class EventConnectViewImpl extends JFrame implements EventConnectView {
 
   @Override
   public void refreshPerformer(Features features) {
+
     mainPanel.remove(performerPanel);
     Performer performer = new Performer();
     performer.setUsername("perf1");
